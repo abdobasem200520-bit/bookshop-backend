@@ -5,24 +5,41 @@ class ApiFeatures {
   }
 
   filter() {
-    const excludedFields = ["sort", "search", "fields", "page", "limit"];
-    const queryObj = { ...this.queryString };
-    excludedFields.forEach((field) => delete queryObj[field]);
+    // Only the filters the app actually offers, and only scalars or a single level of
+    // gt/gte/lt/lte. Anything else in the query string is ignored, so operators such as
+    // $where or $regex can never reach Mongo from a URL.
+    const allowedFields = ["category", "price", "name", "slug"];
+    const allowedOperators = ["gt", "gte", "lt", "lte"];
+    const filter = {};
 
-    const queryStr = JSON.stringify(queryObj).replace(
-      /\b(gt|gte|lt|lte)\b/g,
-      (match) => `$${match}`
-    );
+    Object.keys(this.queryString || {}).forEach((field) => {
+      if (!allowedFields.includes(field)) return;
 
-    this.query = this.query.find(JSON.parse(queryStr));
+      const value = this.queryString[field];
+      if (typeof value === "string" || typeof value === "number") {
+        filter[field] = value;
+        return;
+      }
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        const operators = {};
+        Object.keys(value).forEach((operator) => {
+          if (allowedOperators.includes(operator)) operators[`$${operator}`] = value[operator];
+        });
+        if (Object.keys(operators).length) filter[field] = operators;
+      }
+    });
+
+    this.query = this.query.find(filter);
     return this;
   }
 
   search() {
-    if (this.queryString.search) {
-      this.query = this.query.find({
-        name: { $regex: this.queryString.search, $options: "i" },
-      });
+    const term = typeof this.queryString?.search === "string" ? this.queryString.search.trim() : "";
+
+    if (term) {
+      // escape regex characters so a search like "(book)" cannot break the query
+      const escaped = term.slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      this.query = this.query.find({ name: { $regex: escaped, $options: "i" } });
     }
     return this;
   }
@@ -47,7 +64,7 @@ class ApiFeatures {
 
   pagination() {
     const page = Math.max(1, Number(this.queryString.page) || 1);
-    const limit = Math.max(1, Number(this.queryString.limit) || 10);
+    const limit = Math.min(100, Math.max(1, Number(this.queryString.limit) || 10));
     this.query = this.query.skip((page - 1) * limit).limit(limit);
     this.page = page;
     this.limit = limit;

@@ -35,7 +35,7 @@ class StatsService {
       Product.find()
         .sort("-createdAt")
         .limit(RECENT_LIMIT)
-        .select("name price category image.url createdAt")
+        .select("name price category image createdAt")
         .lean(),
       User.aggregate([
         {

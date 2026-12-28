@@ -9,12 +9,6 @@ class UsersService {
     return { page: features.page, limit: features.limit, count: users.length, data: users };
   }
 
-  static async getDeletedUsers() {
-    // there is no soft delete on users in the course, so this returns the empty set
-    // until a deletedAt/isDeleted field is added to the schema.
-    return [];
-  }
-
   static async getUsersStatistics() {
     const stats = await User.aggregate([
       {

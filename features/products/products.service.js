@@ -74,15 +74,23 @@ class ProductsService {
     const product = await Product.findById(id);
     if (!product) throw new AppError("Product not found", 404);
 
-    if (file) {
-      await cleanupImage(product.image?.public_id);
-      body.image = { url: file.path, public_id: file.filename };
+    const oldPublicId = product.image?.public_id;
+    if (file) body.image = { url: file.path, public_id: file.filename };
+
+    let updated;
+    try {
+      updated = await Product.findByIdAndUpdate(id, body, {
+        new: true,
+        runValidators: true,
+      });
+    } catch (error) {
+      // the update failed: drop the new upload instead of leaving it orphaned
+      if (file) await cleanupImage(file.filename);
+      throw error;
     }
 
-    const updated = await Product.findByIdAndUpdate(id, body, {
-      new: true,
-      runValidators: true,
-    });
+    // the old image is deleted only once the new one is safely saved
+    if (file && oldPublicId) await cleanupImage(oldPublicId);
 
     return ApiFeatures.filterFields(updated);
   }

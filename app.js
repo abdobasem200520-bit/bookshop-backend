@@ -14,6 +14,10 @@ const globalError = require("./middlewares/globalError");
 
 const app = express();
 
+// Render (and most hosts) put the app behind a proxy: without this every request
+// looks like it comes from the proxy IP, which breaks rate limiting and req.protocol.
+app.set("trust proxy", 1);
+
 app.set("query parser", "extended");
 app.use(express.static(path.join(__dirname, "public")));
 app.use(express.json());

@@ -27,7 +27,7 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: [true, "Product category is required"],
       enum: {
-        values: ["electronics", "clothes", "books", "sports", "home", "toys"],
+        values: ["novels", "fantasy", "self-development", "programming", "books", "electronics", "clothes", "sports", "home", "toys"],
         message: "Category is not supported",
       },
     },

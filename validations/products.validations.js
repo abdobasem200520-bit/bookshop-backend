@@ -5,7 +5,7 @@ const createProductValidation = [
   body("description").trim().isLength({ min: 10 }).withMessage("Description must be at least 10 characters"),
   body("price").isFloat({ gt: 0 }).withMessage("Price must be a positive number"),
   body("category")
-    .isIn(["electronics", "clothes", "books", "sports", "home", "toys"])
+    .isIn(["novels", "fantasy", "self-development", "programming", "books", "electronics", "clothes", "sports", "home", "toys"])
     .withMessage("Category is not supported"),
 ];
 
@@ -15,7 +15,7 @@ const updateProductValidation = [
   body("price").optional().isFloat({ gt: 0 }).withMessage("Price must be a positive number"),
   body("category")
     .optional()
-    .isIn(["electronics", "clothes", "books", "sports", "home", "toys"])
+    .isIn(["novels", "fantasy", "self-development", "programming", "books", "electronics", "clothes", "sports", "home", "toys"])
     .withMessage("Category is not supported"),
 ];
 

@@ -91,7 +91,6 @@ Base URL in the videos is `http://localhost:3000`.
 | Method | Path |
 | --- | --- |
 | GET | `/users` |
-| GET | `/users/deleted-users` |
 | GET | `/users/statistics` |
 | GET | `/users/:id` |
 
@@ -123,7 +122,7 @@ auth flow works locally without SMTP.
 
 1. `server.js` as the entry file that calls `connectDB()` then `app.listen` — the videos show `app.js`
    without a `listen`, and `package.json` is never opened on screen in the frames I read.
-2. `/users` sub-paths `deleted-users` and `statistics` — the description names the three endpoints
+2. `/users` sub-paths and `statistics` — the description names the three endpoints
    ("كل المستخدمين، المحذوفين، والإحصائيات") but I did not read `users.route.js` on screen.
 3. `express-validator` for `validations/*.js` + `middlewares/validate.js`. The folder and the middleware
    name are confirmed; the validation library is not.
@@ -131,5 +130,5 @@ auth flow works locally without SMTP.
    content is mine.
 5. Exact product fields: `name`, `slug`, `description`, `price`, `category`, `image {url, public_id}`,
    `isDeleted` (Postman body: name, price, category, image, description).
-6. `users.deleted-users` returns an empty list: the users model in the videos has no soft delete.
+6. Users have no soft delete, so there is no deleted-users endpoint.
 7. `tests/` does not exist in the course; it is here so the build can be verified.

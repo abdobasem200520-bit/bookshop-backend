@@ -18,6 +18,21 @@ const createTransport = () => {
   });
 };
 
+// A reset link buried in a plain-text body is hard to tap on a phone, so give
+// it an Arabic call to action and a line of its own. Everything else passes
+// through untouched.
+const formatMessage = (body) => {
+  const link = body.match(/https?:\/\/\S+/);
+  if (!link) return body;
+  return [
+    "اضغط على الرابط ده لإعادة تعيين كلمة المرور:",
+    "",
+    link[0],
+    "",
+    "الرابط صالح لمدة 10 دقائق. لو مش انت اللي طلبت ده، اتجاهل الرسالة.",
+  ].join("\n");
+};
+
 // EmailJS delivers over HTTPS (port 443), which is the only way to send mail
 // from a Render free web service, where outbound SMTP ports are blocked.
 const sendWithEmailJs = ({ to, subject, html, text }) =>
@@ -30,7 +45,7 @@ const sendWithEmailJs = ({ to, subject, html, text }) =>
       template_params: {
         to_email: to,
         subject,
-        message: text || html || "",
+        message: formatMessage(text || html || ""),
       },
     });
 

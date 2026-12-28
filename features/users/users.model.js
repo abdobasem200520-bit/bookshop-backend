@@ -61,6 +61,7 @@ userSchema.methods.toJSON = function () {
   delete user.resetToken;
   delete user.resetCodeExpired;
   delete user.resetTokenExpired;
+  delete user.tokenVersion;
   return user;
 };
 

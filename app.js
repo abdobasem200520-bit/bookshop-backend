@@ -21,7 +21,13 @@ app.use(morgan("dev"));
 
 // security
 app.use(helmet());
-app.use(cors());
+// CORS: only the deployed frontend (GitHub Pages) and local dev may call this API.
+const corsOrigins = (process.env.CORS_ORIGIN || "http://localhost:4200")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({ origin: corsOrigins }));
 app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,

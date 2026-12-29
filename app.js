@@ -11,7 +11,6 @@ const authRouter = require("./features/auth/auth.route");
 const productsRouter = require("./features/products/products.route");
 const usersRouter = require("./features/users/users.route");
 const statsRouter = require("./features/stats/stats.route");
-const ordersRouter = require("./features/orders/orders.route");
 const globalError = require("./middlewares/globalError");
 
 const app = express();
@@ -50,7 +49,6 @@ app.use("/auth", authRouter);
 app.use("/products", productsRouter);
 app.use("/users", usersRouter);
 app.use("/stats", statsRouter);
-app.use("/orders", ordersRouter);
 
 app.use((req, res) => {
   res.status(404).json({ success: false, message: `Can't find ${req.originalUrl} on this server` });
